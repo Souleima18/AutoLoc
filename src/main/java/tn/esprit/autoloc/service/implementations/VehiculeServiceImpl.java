@@ -8,9 +8,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Maintenance;
 import tn.esprit.autoloc.domain.StatutVehicule;
+import tn.esprit.autoloc.domain.StatutReservation;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
@@ -108,6 +110,30 @@ public class VehiculeServiceImpl implements IVehiculeService {
 
         vehicule.setStatut(StatutVehicule.MAINTENANCE);
         return toVehiculeDTO(vehiculeRepository.save(vehicule));
+    }
+
+    @Override
+    public List<VehiculeDto.Response> findAvailable(
+            String ville,
+            CategorieVehicule categorie,
+            LocalDate dateDebut,
+            LocalDate dateFin) {
+        if (ville == null || ville.isBlank() || categorie == null || dateDebut == null || dateFin == null) {
+            throw new IllegalArgumentException("La ville, la catégorie et la période sont obligatoires.");
+        }
+        if (dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La date de fin ne peut pas être antérieure à la date de début.");
+        }
+        return vehiculeRepository.findAvailableForPeriod(
+                        ville.trim(),
+                        categorie,
+                        dateDebut,
+                        dateFin,
+                        StatutVehicule.DISPONIBLE,
+                        List.of(StatutReservation.EN_ATTENTE, StatutReservation.CONFIRMEE))
+                .stream()
+                .map(vehiculeMapper::toResponse)
+                .toList();
     }
 
     private Vehicule getEntityById(Long id) {

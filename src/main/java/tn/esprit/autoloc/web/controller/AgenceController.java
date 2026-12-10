@@ -9,6 +9,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.service.interfaces.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceDto;
+import tn.esprit.autoloc.web.dto.AgenceRevenueDTO;
+import java.math.BigDecimal;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 @RestController
 @RequestMapping("/api/agences")
@@ -48,5 +53,24 @@ public class AgenceController {
         log.info("Deleting agence with id: {}", id);
         agenceService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Agences liées à des contrats supérieurs au montant")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Agences trouvées"),
+            @ApiResponse(responseCode = "400", description = "Montant invalide")
+    })
+    @GetMapping("/contrats/superieur")
+    public ResponseEntity<List<AgenceDto.Response>> findWithContractAbove(@RequestParam BigDecimal montant) {
+        return ResponseEntity.ok(agenceService.findWithContractAbove(montant));
+    }
+
+    @Operation(summary = "Chiffre d'affaires par agence")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Chiffre d'affaires agrégé par agence")
+    })
+    @GetMapping("/chiffre-affaires")
+    public ResponseEntity<List<AgenceRevenueDTO>> findRevenueByAgency() {
+        return ResponseEntity.ok(agenceService.findRevenueByAgency());
     }
 }

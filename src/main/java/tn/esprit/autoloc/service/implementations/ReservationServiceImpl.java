@@ -118,6 +118,21 @@ public class ReservationServiceImpl implements IReservationService {
         return toResponse(reservationRepository.save(reservation));
     }
 
+    @Override
+    public List<ReservationDto.Response> findForClientAndVehicleInDateRange(
+            Long clientId, Long vehiculeId, LocalDate dateDebut, LocalDate dateFin) {
+        if (clientId == null || vehiculeId == null || dateDebut == null || dateFin == null) {
+            throw new IllegalArgumentException("Les IDs client/véhicule et les deux dates sont obligatoires.");
+        }
+        validateDates(dateDebut, dateFin);
+        return reservationRepository
+                .findByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        clientId, vehiculeId, dateDebut, dateFin)
+                .stream()
+                .map(reservationMapper::toResponse)
+                .toList();
+    }
+
     private Reservation getEntityById(Long id) {
         return reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));

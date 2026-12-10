@@ -103,6 +103,30 @@ public class ContratServiceImpl implements IContratService {
         return toContratDTO(contrat);
     }
 
+    @Override
+    public List<ContratDto.Response> findByClientName(String nom, String prenom) {
+        if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()) {
+            throw new IllegalArgumentException("Le nom et le prénom du client sont obligatoires.");
+        }
+        return contratRepository
+                .findByReservation_Client_NomIgnoreCaseAndReservation_Client_PrenomIgnoreCase(
+                        nom.trim(), prenom.trim())
+                .stream()
+                .map(contratMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<ContratDto.Response> findExpiringWithinHours(long hours) {
+        if (hours <= 0 || hours > Long.MAX_VALUE / 3600) {
+            throw new IllegalArgumentException("Le nombre d'heures doit être positif et dans une plage valide.");
+        }
+        long seconds = Math.multiplyExact(hours, 3600);
+        return contratRepository.findExpiringWithinSeconds(seconds).stream()
+                .map(contratMapper::toResponse)
+                .toList();
+    }
+
     private Contrat getEntityById(Long id) {
         return contratRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Contrat", id));

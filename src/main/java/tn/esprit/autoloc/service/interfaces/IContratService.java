@@ -12,4 +12,6 @@ public interface IContratService {
     ContratDto.Response update(Long id, ContratDto.Request contrat);
     void deleteById(Long id);
     ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin);
+    List<ContratDto.Response> findByClientName(String nom, String prenom);
+    List<ContratDto.Response> findExpiringWithinHours(long hours);
 }

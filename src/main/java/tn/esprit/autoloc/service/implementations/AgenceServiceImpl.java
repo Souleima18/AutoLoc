@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.service.implementations;
 
 import java.util.List;
+import java.math.BigDecimal;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import tn.esprit.autoloc.repository.IEmployeRepository;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 import tn.esprit.autoloc.service.interfaces.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceDto;
+import tn.esprit.autoloc.web.dto.AgenceRevenueDTO;
 import tn.esprit.autoloc.web.mapper.AgenceMapper;
 
 @Service
@@ -64,6 +66,23 @@ public class AgenceServiceImpl implements IAgenceService {
                     "Impossible de supprimer cette agence : elle est encore associée à des véhicules ou des employés.");
         }
         agenceRepository.deleteById(id);
+    }
+
+    @Override
+    public List<AgenceDto.Response> findWithContractAbove(BigDecimal montant) {
+        if (montant == null || montant.signum() < 0) {
+            throw new IllegalArgumentException("Le montant doit être positif ou nul.");
+        }
+        return agenceRepository
+                .findDistinctByVehicules_Reservations_Contrat_MontantTotalGreaterThan(montant)
+                .stream()
+                .map(agenceMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<AgenceRevenueDTO> findRevenueByAgency() {
+        return agenceRepository.findRevenueByAgency();
     }
 
     private Agence getEntityById(Long id) {

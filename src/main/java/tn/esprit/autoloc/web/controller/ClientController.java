@@ -9,6 +9,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.service.interfaces.IClientService;
 import tn.esprit.autoloc.web.dto.ClientDto;
+import tn.esprit.autoloc.web.dto.ClientReservationCountDTO;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 @RestController
 @RequestMapping("/api/clients")
@@ -48,5 +52,14 @@ public class ClientController {
         log.info("Deleting client with id: {}", id);
         clientService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Top 5 des clients par nombre de réservations")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Les cinq clients les plus actifs")
+    })
+    @GetMapping("/top-reservations")
+    public ResponseEntity<List<ClientReservationCountDTO>> findTopFiveByReservations() {
+        return ResponseEntity.ok(clientService.findTopFiveByReservations());
     }
 }

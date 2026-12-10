@@ -11,6 +11,10 @@ import tn.esprit.autoloc.service.interfaces.IReservationService;
 import tn.esprit.autoloc.web.dto.ReservationDto;
 import tn.esprit.autoloc.web.dto.ReservationResponseDTO;
 import tn.esprit.autoloc.web.dto.ReservationWithContratRequestDTO;
+import java.time.LocalDate;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -66,5 +70,19 @@ public class ReservationController {
             @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(reservationService.creerReservationEtContratAssocie(requestDTO));
+    }
+
+    @Operation(summary = "Réservations d'un client pour un véhicule", description = "Recherche dans une période et trie par date de fin décroissante.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Réservations trouvées")
+    })
+    @GetMapping("/recherche")
+    public ResponseEntity<List<ReservationDto.Response>> findForClientAndVehicleInDateRange(
+            @RequestParam Long clientId,
+            @RequestParam Long vehiculeId,
+            @RequestParam LocalDate dateDebut,
+            @RequestParam LocalDate dateFin) {
+        return ResponseEntity.ok(reservationService.findForClientAndVehicleInDateRange(
+                clientId, vehiculeId, dateDebut, dateFin));
     }
 }

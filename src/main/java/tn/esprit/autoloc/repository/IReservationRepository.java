@@ -13,4 +13,6 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
     List<Reservation> findByStatutAndDateFinBefore(StatutReservation statut, LocalDate dateFin);
     boolean existsByVehicule_IdVehiculeAndStatutAndDateDebutLessThanEqualAndDateFinGreaterThanEqual(
             Long vehiculeId, StatutReservation statut, LocalDate dateDebut, LocalDate dateFin);
+    List<Reservation> findByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+            Long clientId, Long vehiculeId, LocalDate dateDebut, LocalDate dateFin);
 }

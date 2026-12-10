@@ -10,6 +10,11 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.service.interfaces.IVehiculeService;
 import tn.esprit.autoloc.web.dto.VehiculeDto;
 import tn.esprit.autoloc.web.dto.affectation.VehiculeDTO;
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import java.time.LocalDate;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 
 @RestController
 @RequestMapping("/api/vehicules")
@@ -63,5 +68,19 @@ public class VehiculeController {
             @RequestParam String description,
             @RequestParam String immatriculation) {
         return ResponseEntity.ok(vehiculeService.affecterMaintenanceAvehicule(description, immatriculation));
+    }
+
+    @Operation(summary = "Véhicules disponibles", description = "Filtre par ville, catégorie et période en excluant les réservations qui se chevauchent.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Véhicules disponibles"),
+            @ApiResponse(responseCode = "400", description = "Paramètres invalides")
+    })
+    @GetMapping("/disponibles")
+    public ResponseEntity<List<VehiculeDto.Response>> findAvailable(
+            @RequestParam String ville,
+            @RequestParam CategorieVehicule categorie,
+            @RequestParam LocalDate dateDebut,
+            @RequestParam LocalDate dateFin) {
+        return ResponseEntity.ok(vehiculeService.findAvailable(ville, categorie, dateDebut, dateFin));
     }
 }
